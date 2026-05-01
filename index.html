@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HostFlow — STR Operations Automation</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#070b14;color:#e2e8f0;min-height:100vh;line-height:1.5}
+.app{max-width:1120px;margin:0 auto;padding:28px 20px 60px}
+header{display:flex;align-items:center;gap:16px;margin-bottom:28px;padding-bottom:20px;border-bottom:1px solid #1e2d47;flex-wrap:wrap}
+.logo{font-size:22px;font-weight:800;color:#e2e8f0;letter-spacing:-0.02em}
+.logo-accent{color:#14b8a6}
+.badge-live{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;background:rgba(16,185,129,0.1);color:#10b981;border:1px solid rgba(16,185,129,0.2);padding:4px 10px;border-radius:20px}
+.pulse-dot{width:6px;height:6px;border-radius:50%;background:#10b981;animation:pulse 2s ease-in-out infinite;flex-shrink:0}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.5;transform:scale(0.8)}}
+.header-meta{margin-left:auto;font-size:12px;color:#475569}
+nav.tabs{display:flex;gap:4px;background:#0d1526;border:1px solid #1e2d47;border-radius:12px;padding:5px;margin-bottom:24px}
+.tab-btn{flex:1;padding:9px 8px;background:transparent;border:none;color:#64748b;font-size:13px;font-weight:500;cursor:pointer;border-radius:8px;transition:all 0.18s;white-space:nowrap}
+.tab-btn:hover{color:#cbd5e1;background:rgba(255,255,255,0.04)}
+.tab-btn.active{background:#14b8a6;color:#031012;font-weight:700}
+.tab-content{display:none;animation:fadeUp 0.25s ease}
+.tab-content.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.grid-2{display:grid;grid-template-columns:260px 1fr;gap:16px;align-items:start}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:16px}
+.grid-half{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.card{background:#0d1526;border:1px solid #1e2d47;border-radius:12px;padding:20px}
+.card-sm{padding:14px 16px}
+.card-title{font-size:11px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:14px}
+.mt-16{margin-top:16px}
+.int-card{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,0.02);border:1px solid #1e2d47;border-radius:8px;padding:10px 12px;margin-bottom:6px;transition:border-color 0.2s}
+.int-card:hover{border-color:rgba(20,184,166,0.25)}
+.int-icon{width:32px;height:32px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.int-name{font-size:12px;font-weight:600;color:#e2e8f0}
+.int-detail{font-size:10px;color:#64748b;margin-top:1px}
+.status-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.dot-green{background:#10b981;box-shadow:0 0 5px rgba(16,185,129,0.5);animation:pulse 2.5s ease-in-out infinite}
+.log-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.log-container{background:#03070f;border:1px solid #1a2840;border-radius:8px;padding:14px 16px;min-height:310px;max-height:380px;font-family:'Courier New',Courier,monospace;font-size:11.5px;overflow-y:auto;display:flex;flex-direction:column;gap:2px}
+.log-entry{padding:2px 0;line-height:1.65;animation:logSlide 0.25s ease forwards}
+@keyframes logSlide{from{opacity:0;transform:translateX(-4px)}to{opacity:1;transform:translateX(0)}}
+.log-time{color:#2d4060;margin-right:10px;user-select:none}
+.log-dim{color:#374151}
+.log-default{color:#64748b}
+.log-bright{color:#e2e8f0;font-weight:600}
+.log-success{color:#10b981;font-weight:700}
+.tag-guesty{color:#60a5fa}
+.tag-enso{color:#a78bfa}
+.tag-pricelabs{color:#fbbf24}
+.tag-turno{color:#34d399}
+.tag-slack{color:#f472b6}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;transition:all 0.18s;border:none}
+.btn-teal{background:#14b8a6;color:#031012}
+.btn-teal:hover{background:#0d9488;transform:translateY(-1px);box-shadow:0 4px 12px rgba(20,184,166,0.3)}
+.btn-teal:disabled{opacity:0.45;cursor:not-allowed;transform:none;box-shadow:none}
+.btn-ghost{background:transparent;color:#64748b;border:1px solid #1e2d47}
+.btn-ghost:hover{border-color:#14b8a6;color:#14b8a6}
+.guest-header{display:flex;align-items:center;gap:18px;background:linear-gradient(135deg,rgba(20,184,166,0.07),rgba(139,92,246,0.04));border:1px solid rgba(20,184,166,0.15);border-radius:12px;padding:18px 22px;margin-bottom:20px}
+.guest-avatar{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#14b8a6,#8b5cf6);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.guest-name{font-size:17px;font-weight:700;color:#e2e8f0}
+.guest-meta{font-size:12px;color:#64748b;margin-top:3px}
+.guest-tag{margin-left:auto;font-size:11px;font-weight:600;padding:5px 12px;border-radius:20px;background:rgba(16,185,129,0.1);color:#10b981;border:1px solid rgba(16,185,129,0.2);white-space:nowrap}
+.journey-item{display:flex;align-items:flex-start;gap:16px;padding:14px 16px;background:rgba(255,255,255,0.02);border:1px solid #1e2d47;border-left:3px solid;border-radius:0 10px 10px 0;margin-bottom:8px;transition:background 0.2s}
+.journey-item:hover{background:rgba(255,255,255,0.04)}
+.j-enso{border-left-color:#8b5cf6}
+.j-review{border-left-color:#f59e0b}
+.j-return{border-left-color:#14b8a6}
+.journey-time{min-width:90px;text-align:right;flex-shrink:0}
+.j-day{font-size:11px;font-weight:700;color:#e2e8f0}
+.j-trigger{font-size:10px;color:#475569;margin-top:2px}
+.journey-divider{width:1px;background:#1e2d47;align-self:stretch;flex-shrink:0}
+.journey-body{flex:1}
+.journey-badges{display:flex;gap:5px;margin-bottom:6px;flex-wrap:wrap}
+.journey-label{font-size:12px;font-weight:600;color:#e2e8f0;margin-bottom:3px}
+.journey-msg{font-size:11.5px;color:#64748b;font-style:italic}
+.badge{display:inline-flex;align-items:center;font-size:9.5px;font-weight:700;padding:2px 7px;border-radius:3px;text-transform:uppercase;letter-spacing:0.05em;border:1px solid}
+.b-guesty{background:rgba(59,130,246,0.12);color:#60a5fa;border-color:rgba(59,130,246,0.2)}
+.b-enso{background:rgba(139,92,246,0.12);color:#a78bfa;border-color:rgba(139,92,246,0.2)}
+.b-turno{background:rgba(16,185,129,0.12);color:#34d399;border-color:rgba(16,185,129,0.2)}
+.b-email{background:rgba(100,116,139,0.12);color:#94a3b8;border-color:rgba(100,116,139,0.2)}
+.b-sms{background:rgba(100,116,139,0.12);color:#94a3b8;border-color:rgba(100,116,139,0.2)}
+.turnover-wrap{overflow-x:auto}
+table.t-table{width:100%;border-collapse:collapse;font-size:13px}
+.t-table th{text-align:left;font-size:10px;font-weight:700;color:#374151;text-transform:uppercase;letter-spacing:0.07em;padding:8px 14px;border-bottom:1px solid #1e2d47}
+.t-table td{padding:11px 14px;border-bottom:1px solid rgba(30,45,71,0.4);color:#cbd5e1;vertical-align:middle}
+.t-table tr:last-child td{border-bottom:none}
+.t-table tr:hover td{background:rgba(20,184,166,0.03)}
+.t-unit{font-weight:700;color:#e2e8f0;font-size:14px}
+.status-pill{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:700;padding:4px 10px;border-radius:20px;border:1px solid}
+.s-complete{background:rgba(16,185,129,0.1);color:#34d399;border-color:rgba(16,185,129,0.2)}
+.s-progress{background:rgba(59,130,246,0.1);color:#60a5fa;border-color:rgba(59,130,246,0.2)}
+.s-scheduled{background:rgba(100,116,139,0.1);color:#94a3b8;border-color:rgba(100,116,139,0.2)}
+.s-alert{background:rgba(245,158,11,0.1);color:#fbbf24;border-color:rgba(245,158,11,0.2)}
+.kpi-card{background:#0d1526;border:1px solid #1e2d47;border-radius:12px;padding:22px 20px;text-align:center}
+.kpi-val{font-size:36px;font-weight:800;color:#e2e8f0;letter-spacing:-0.02em;line-height:1;margin-bottom:5px}
+.kpi-label{font-size:11px;font-weight:600;color:#475569;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:8px}
+.kpi-delta{font-size:11.5px;font-weight:600;display:inline-flex;align-items:center;gap:3px;padding:3px 8px;border-radius:10px}
+.delta-up{background:rgba(16,185,129,0.1);color:#10b981}
+.delta-down{background:rgba(239,68,68,0.1);color:#f87171}
+.alert-item{display:flex;gap:12px;padding:13px 14px;border-radius:8px;border:1px solid;margin-bottom:8px}
+.alert-item:last-child{margin-bottom:0}
+.a-warning{background:rgba(245,158,11,0.05);border-color:rgba(245,158,11,0.15)}
+.a-info{background:rgba(59,130,246,0.05);border-color:rgba(59,130,246,0.15)}
+.a-teal{background:rgba(20,184,166,0.05);border-color:rgba(20,184,166,0.15)}
+.alert-icon{font-size:16px;margin-top:1px;flex-shrink:0}
+.alert-title{font-size:12.5px;font-weight:600;color:#e2e8f0;margin-bottom:3px}
+.alert-sub{font-size:11px;color:#64748b}
+.alert-tag{display:inline-block;font-size:9.5px;font-weight:700;padding:2px 7px;border-radius:10px;margin-top:5px;text-transform:uppercase;letter-spacing:0.04em}
+.tag-res{background:rgba(16,185,129,0.1);color:#10b981}
+.tag-rev{background:rgba(245,158,11,0.1);color:#f59e0b}
+.tag-auto{background:rgba(20,184,166,0.1);color:#14b8a6}
+.market-row{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.m-label{font-size:11px;color:#64748b;width:80px;flex-shrink:0;text-align:right}
+.bar-track{flex:1;height:7px;background:#1a2840;border-radius:4px;overflow:hidden}
+.bar-fill{height:100%;border-radius:4px;width:0}
+.bar-portfolio{background:#14b8a6;animation:barIn 1.2s 0.3s ease forwards}
+.bar-comp{background:#334155;animation:barIn 1.2s 0.5s ease forwards}
+@keyframes barIn{to{width:var(--w)}}
+.m-val{font-size:11px;color:#cbd5e1;width:35px;flex-shrink:0;font-weight:600}
+.legend{display:flex;gap:16px;margin-top:8px;margin-bottom:16px}
+.legend-item{display:flex;align-items:center;gap:5px;font-size:10px;color:#64748b}
+.legend-dot{width:8px;height:8px;border-radius:2px}
+.ai-card{background:linear-gradient(135deg,rgba(20,184,166,0.06),rgba(139,92,246,0.04));border:1px solid rgba(20,184,166,0.18);border-radius:12px;padding:18px 20px}
+.ai-header{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.ai-title{font-size:13px;font-weight:700;color:#e2e8f0}
+.ai-model{font-size:10px;color:#475569;margin-left:auto}
+.ai-body{font-size:12.5px;color:#94a3b8;line-height:1.75;margin-bottom:12px}
+.ai-hl{color:#2dd4bf;font-weight:600}
+.ai-uplift{display:inline-flex;align-items:center;gap:5px;background:rgba(16,185,129,0.1);color:#10b981;font-size:11px;font-weight:700;padding:4px 10px;border-radius:6px}
+.ai-actions{display:flex;gap:8px;margin-top:12px}
+footer{margin-top:44px;padding-top:20px;border-top:1px solid #0f1a2e;text-align:center;font-size:11px;color:#1e2d47;letter-spacing:0.02em}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#1e2d47;border-radius:3px}
+@media(max-width:768px){.grid-2{grid-template-columns:1fr}.grid-3{grid-template-columns:1fr 1fr}.grid-half{grid-template-columns:1fr}.tab-btn{font-size:11px;padding:8px 4px}}
+</style>
+</head>
+<body>
+<div class="app">
+
+<header>
+  <div class="logo">Host<span class="logo-accent">Flow</span></div>
+  <div class="badge-live"><span class="pulse-dot"></span>All Systems Live</div>
+  <div class="header-meta">8 properties &nbsp;&middot;&nbsp; 6 integrations active &nbsp;&middot;&nbsp; Last sync: 2 min ago</div>
+</header>
+
+<nav class="tabs">
+  <button class="tab-btn active" onclick="showTab('operations')" data-tab="operations">🟢 Live Operations</button>
+  <button class="tab-btn" onclick="showTab('journey')" data-tab="journey">💬 Guest Journey</button>
+  <button class="tab-btn" onclick="showTab('turnover')" data-tab="turnover">🧹 Turnover Board</button>
+  <button class="tab-btn" onclick="showTab('intel')" data-tab="intel">📊 Intelligence</button>
+</nav>
+
+<!-- TAB 1: LIVE OPERATIONS -->
+<div id="tab-operations" class="tab-content active">
+  <div class="grid-2">
+    <div class="card card-sm">
+      <div class="card-title">System Status</div>
+      <div class="int-card">
+        <div class="int-icon" style="background:rgba(59,130,246,0.1)">🏠</div>
+        <div style="flex:1"><div class="int-name">Guesty</div><div class="int-detail">Reservations sync &middot; 3 new tonight</div></div>
+        <span class="status-dot dot-green"></span>
+      </div>
+      <div class="int-card">
+        <div class="int-icon" style="background:rgba(139,92,246,0.1)">💬</div>
+        <div style="flex:1"><div class="int-name">EnsoConnect</div><div class="int-detail">12 active sequences running</div></div>
+        <span class="status-dot dot-green"></span>
+      </div>
+      <div class="int-card">
+        <div class="int-icon" style="background:rgba(245,158,11,0.1)">📈</div>
+        <div style="flex:1"><div class="int-name">PriceLabs</div><div class="int-detail">Dynamic pricing live &middot; Sync in 4m</div></div>
+        <span class="status-dot dot-green"></span>
+      </div>
+      <div class="int-card">
+        <div class="int-icon" style="background:rgba(16,185,129,0.1)">🧹</div>
+        <div style="flex:1"><div class="int-name">Turno</div><div class="int-detail">2 turnovers today &middot; Next: 10:00 AM</div></div>
+        <span class="status-dot dot-green"></span>
+      </div>
+      <div class="int-card">
+        <div class="int-icon" style="background:rgba(244,114,182,0.1)">🔔</div>
+        <div style="flex:1"><div class="int-name">Slack</div><div class="int-detail">#ops &middot; #turnovers &middot; #alerts</div></div>
+        <span class="status-dot dot-green"></span>
+      </div>
+      <div class="int-card">
+        <div class="int-icon" style="background:rgba(6,182,212,0.1)">📊</div>
+        <div style="flex:1"><div class="int-name">Key Data</div><div class="int-detail">Analytics updated 2h ago</div></div>
+        <span class="status-dot dot-green"></span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="log-header">
+        <div class="card-title" style="margin-bottom:0">Automation Event Log</div>
+        <button class="btn btn-teal" id="sim-booking-btn" onclick="simulateBooking()">▶ Simulate Booking</button>
+      </div>
+      <div class="log-container" id="booking-log">
+        <div class="log-entry log-dim"><span class="log-time">09:14</span><span class="tag-enso">[ENSOCONNECT]</span> Mid-stay check-in sent → Unit 2A (B-4291 · Rebecca T.)</div>
+        <div class="log-entry log-dim"><span class="log-time">09:02</span><span class="tag-slack">[SLACK]</span> Weekly revenue summary posted to #reports</div>
+        <div class="log-entry log-dim"><span class="log-time">08:47</span><span class="tag-turno">[TURNO]</span> Turnover complete confirmed — Unit 6B · Maria C.</div>
+        <div class="log-entry log-dim"><span class="log-time">08:30</span><span class="tag-pricelabs">[PRICELABS]</span> Occupancy alert: Unit 3A below 40% — discount rule applied</div>
+        <div class="log-entry log-dim"><span class="log-time">08:15</span><span class="tag-guesty">[GUESTY]</span> Channel sync complete — Airbnb, VRBO, Booking.com</div>
+        <div class="log-entry log-dim"><span class="log-time">07:55</span><span class="tag-enso">[ENSOCONNECT]</span> Pre-arrival email sent → Unit 5A (B-4287 · James W.)</div>
+        <div class="log-entry log-dim"><span class="log-time">07:40</span><span class="tag-turno">[TURNO]</span> Cleaner Marcus W. confirmed for Unit 3B — 10:00 AM</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TAB 2: GUEST JOURNEY -->
+<div id="tab-journey" class="tab-content">
+  <div class="guest-header">
+    <div class="guest-avatar">👤</div>
+    <div>
+      <div class="guest-name">Sarah M.</div>
+      <div class="guest-meta">Unit 4B — The Riverside Suite &nbsp;·&nbsp; May 15–18 (3 nights) &nbsp;·&nbsp; Airbnb ★ Superhost</div>
+    </div>
+    <div class="guest-tag">Pre-arrival sequence active</div>
+  </div>
+  <div class="card">
+    <div class="card-title">Automated Communication Sequence — EnsoConnect</div>
+    <div class="journey-item j-enso">
+      <div class="journey-time"><div class="j-day">May 8</div><div class="j-trigger">Booking confirmed</div></div>
+      <div class="journey-divider"></div>
+      <div class="journey-body">
+        <div class="journey-badges"><span class="badge b-enso">EnsoConnect</span><span class="badge b-email">Email</span></div>
+        <div class="journey-label">Welcome + Digital Guidebook</div>
+        <div class="journey-msg">"Welcome to The Riverside Suite, Sarah! Here’s your digital guestbook with local recommendations, house rules, and everything you need…"</div>
+      </div>
+    </div>
+    <div class="journey-item j-enso">
+      <div class="journey-time"><div class="j-day">May 14</div><div class="j-trigger">T−1 day, 4:00 PM</div></div>
+      <div class="journey-divider"></div>
+      <div class="journey-body">
+        <div class="journey-badges"><span class="badge b-enso">EnsoConnect</span><span class="badge b-guesty">Guesty</span><span class="badge b-email">Email</span><span class="badge b-sms">SMS</span></div>
+        <div class="journey-label">Check-in Instructions + Door Code</div>
+        <div class="journey-msg">"Your check-in is tomorrow! Self check-in from 4pm. Door code: #4821. Wifi credentials auto-generated from Guesty…"</div>
+      </div>
+    </div>
+    <div class="journey-item j-enso">
+      <div class="journey-time"><div class="j-day">May 15</div><div class="j-trigger">4:30 PM arrival</div></div>
+      <div class="journey-divider"></div>
+      <div class="journey-body">
+        <div class="journey-badges"><span class="badge b-enso">EnsoConnect</span><span class="badge b-sms">SMS</span></div>
+        <div class="journey-label">Arrival Welcome</div>
+        <div class="journey-msg">"Welcome to The Riverside Suite! 🏠 Hope you love it. Checkout is May 18 at 11am. Any questions, just reply here…"</div>
+      </div>
+    </div>
+    <div class="journey-item j-enso">
+      <div class="journey-time"><div class="j-day">May 16</div><div class="j-trigger">10:00 AM</div></div>
+      <div class="journey-divider"></div>
+      <div class="journey-body">
+        <div class="journey-badges"><span class="badge b-enso">EnsoConnect</span><span class="badge b-sms">SMS</span></div>
+        <div class="journey-label">Mid-stay Check-in</div>
+        <div class="journey-msg">"Hey Sarah, hope you’re having a great stay! Is everything comfortable? Let us know if there’s anything we can do…"</div>
+      </div>
+    </div>
+    <div class="journey-item j-enso">
+      <div class="journey-time"><div class="j-day">May 18</div><div class="j-trigger">8:00 AM</div></div>
+      <div class="journey-divider"></div>
+      <div class="journey-body">
+        <div class="journey-badges"><span class="badge b-enso">EnsoConnect</span><span class="badge b-sms">SMS</span><span class="badge b-email">Email</span></div>
+        <div class="journey-label">Checkout Reminder</div>
+        <div class="journey-msg">"Good morning! Today’s your last day with us. Checkout is at 11am — leave the key inside and the door locks automatically…"</div>
+      </div>
+    </div>
+    <div class="journey-item j-review">
+      <div class="journey-time"><div class="j-day">May 19</div><div class="j-trigger">T+1 day</div></div>
+      <div class="journey-divider"></div>
+      <div class="journey-body">
+        <div class="journey-badges"><span class="badge b-enso">EnsoConnect</span><span class="badge b-email">Email</span></div>
+        <div class="journey-label">Review Request (Airbnb)</div>
+        <div class="journey-msg">"Sarah, we hope you had a wonderful stay! A quick review would mean the world to us — it only takes 2 minutes…"</div>
+      </div>
+    </div>
+    <div class="journey-item j-return">
+      <div class="journey-time"><div class="j-day">May 25</div><div class="j-trigger">T+7 days</div></div>
+      <div class="journey-divider"></div>
+      <div class="journey-body">
+        <div class="journey-badges"><span class="badge b-enso">EnsoConnect</span><span class="badge b-email">Email</span></div>
+        <div class="journey-label">Return Guest Offer</div>
+        <div class="journey-msg">"We loved having you, Sarah! Book your next stay directly and save 10% — no platform fees, same great suite…"</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TAB 3: TURNOVER BOARD -->
+<div id="tab-turnover" class="tab-content">
+  <div class="card">
+    <div class="card-title">Active Turnover Jobs — Turno</div>
+    <div class="turnover-wrap">
+      <table class="t-table">
+        <thead><tr><th>Unit</th><th>Property</th><th>Checkout</th><th>Window</th><th>Cleaner</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td><span class="t-unit">1A</span></td><td>Ocean View Studio</td><td>May 15 · 11am</td><td>11am – 2pm</td><td>Lisa T.</td><td><span class="status-pill s-complete">✓ Complete</span></td></tr>
+          <tr><td><span class="t-unit">2C</span></td><td>Downtown Loft</td><td>May 15 · 11am</td><td>1pm – 4pm</td><td>Marcus W.</td><td><span class="status-pill s-alert" id="unit2c-status">⚠ Delayed</span></td></tr>
+          <tr><td><span class="t-unit">4B</span></td><td>Riverside Suite</td><td>May 18 · 11am</td><td>10am – 1pm</td><td>Maria C.</td><td><span class="status-pill s-scheduled">Scheduled</span></td></tr>
+          <tr><td><span class="t-unit">5A</span></td><td>Garden Apartment</td><td>May 18 · 11am</td><td>11am – 1:30pm</td><td>Lisa T.</td><td><span class="status-pill s-scheduled">Scheduled</span></td></tr>
+          <tr><td><span class="t-unit">3B</span></td><td>Skyline Studio</td><td>May 19 · 11am</td><td>10am – 12pm</td><td>Marcus W.</td><td><span class="status-pill s-scheduled">Scheduled</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="card mt-16">
+    <div class="log-header">
+      <div>
+        <div class="card-title" style="margin-bottom:4px">Late Checkout Response</div>
+        <div style="font-size:11px;color:#475569">Automated cascade when guest misses checkout deadline</div>
+      </div>
+      <button class="btn btn-teal" id="sim-late-btn" onclick="simulateLateCheckout()">▶ Simulate Unit 2C</button>
+    </div>
+    <div class="log-container" id="late-log" style="min-height:160px;max-height:220px">
+      <div class="log-entry log-dim"><span class="log-time">11:58</span> Unit 2C — Marcus W. confirmed for 1pm window</div>
+      <div class="log-entry log-dim"><span class="log-time">12:00</span> Scheduled checkout time for Unit 2C</div>
+    </div>
+  </div>
+</div>
+
+<!-- TAB 4: INTELLIGENCE -->
+<div id="tab-intel" class="tab-content">
+  <div class="grid-3">
+    <div class="kpi-card">
+      <div class="kpi-label">RevPAR</div>
+      <div class="kpi-val">$142</div>
+      <span class="kpi-delta delta-up">▲ 8.3% vs market</span>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">ADR</div>
+      <div class="kpi-val">$187</div>
+      <span class="kpi-delta delta-up">▲ 12% MoM</span>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Occupancy</div>
+      <div class="kpi-val">76%</div>
+      <span class="kpi-delta delta-down">▼ 4.2% vs comp set</span>
+    </div>
+  </div>
+  <div class="grid-half">
+    <div class="card">
+      <div class="card-title">PriceLabs Alerts</div>
+      <div class="alert-item a-warning">
+        <div class="alert-icon">⚠</div>
+        <div><div class="alert-title">Unit 3A: Low occupancy window</div><div class="alert-sub">Below 40% in 14-day window — last-minute discount applied ($149 → $119)</div><span class="alert-tag tag-res">Resolved</span></div>
+      </div>
+      <div class="alert-item a-info">
+        <div class="alert-icon">📊</div>
+        <div><div class="alert-title">Memorial Day weekend: Rate cap reached</div><div class="alert-sub">All units at ceiling — PriceLabs flagged for manual review of premium uplift</div><span class="alert-tag tag-rev">Review</span></div>
+      </div>
+      <div class="alert-item a-teal">
+        <div class="alert-icon">⚡</div>
+        <div><div class="alert-title">1-night gap detected (Unit 5A, May 22)</div><div class="alert-sub">Minimum stay auto-shortened to 1 night to fill gap and maximize revenue</div><span class="alert-tag tag-auto">Auto-applied</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Market Position — Key Data</div>
+      <div class="market-row"><div class="m-label">Your RevPAR</div><div class="bar-track"><div class="bar-fill bar-portfolio" style="--w:76%"></div></div><div class="m-val">$142</div></div>
+      <div class="market-row"><div class="m-label">Comp Set</div><div class="bar-track"><div class="bar-fill bar-comp" style="--w:66%"></div></div><div class="m-val">$131</div></div>
+      <div class="market-row"><div class="m-label">Your Occ.</div><div class="bar-track"><div class="bar-fill bar-portfolio" style="--w:76%"></div></div><div class="m-val">76%</div></div>
+      <div class="market-row"><div class="m-label">Comp Set</div><div class="bar-track"><div class="bar-fill bar-comp" style="--w:80%"></div></div><div class="m-val">80%</div></div>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:#14b8a6"></div>Your portfolio</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#334155"></div>Comp set avg</div>
+      </div>
+      <div class="ai-card">
+        <div class="ai-header">
+          <span style="font-size:18px">🤖</span>
+          <span class="ai-title">AI Operations Insight</span>
+          <span class="ai-model">Claude (via Zapier)</span>
+        </div>
+        <div class="ai-body">Portfolio occupancy is <span class="ai-hl">4.2pts below comp set</span>. Units <span class="ai-hl">3A and 5C</span> are the primary drag — both carry a 3-night minimum during a low-demand window (May 19–25). Recommend reducing to <span class="ai-hl">2-night minimum through May 20</span>.</div>
+        <div><span class="ai-uplift">▲ Projected uplift: $340–$480</span></div>
+        <div class="ai-actions">
+          <button class="btn btn-teal" style="font-size:12px;padding:7px 14px">Apply to PriceLabs</button>
+          <button class="btn btn-ghost" style="font-size:12px;padding:7px 14px">Dismiss</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>Built with Guesty &middot; EnsoConnect &middot; PriceLabs &middot; Turno &middot; Slack &middot; Key Data &middot; Zapier &mdash; Portfolio Demo &mdash; AI Automation Specialist</footer>
+</div>
+
+<script>
+function showTab(id){var t=document.querySelectorAll('.tab-btn'),c=document.querySelectorAll('.tab-content');for(var i=0;i<t.length;i++)t[i].classList.remove('active');for(var i=0;i<c.length;i++)c[i].classList.remove('active');document.querySelector('[data-tab="'+id+'"]').classList.add('active');document.getElementById('tab-'+id).classList.add('active')}
+function addEntry(log,ev){var d=document.createElement('div');d.className='log-entry '+ev.cls;var h='<span class="log-time">'+ev.time+'</span>';if(ev.tag)h+='<span class="tag-'+ev.tag+'">['+ev.tagLabel+']</span> ';d.innerHTML=h+ev.text;log.appendChild(d);log.scrollTop=log.scrollHeight}
+var bk=[
+  {delay:0,cls:'log-bright',time:'14:32:01',text:'📋 Booking confirmed — Unit 4B | Sarah M. | May 15–18 (3 nights · $447 total)'},
+  {delay:300,cls:'log-default',time:'14:32:01',tag:'guesty',tagLabel:'GUESTY',text:'Reservation synced, calendar blocked through May 18'},
+  {delay:600,cls:'log-default',time:'14:32:02',tag:'enso',tagLabel:'ENSOCONNECT',text:'Pre-arrival sequence queued — fires May 14 @ 4:00 PM'},
+  {delay:900,cls:'log-default',time:'14:32:02',tag:'pricelabs',tagLabel:'PRICELABS',text:'Adjacent nights repriced (+$23 demand uplift applied)'},
+  {delay:1200,cls:'log-default',time:'14:32:03',tag:'turno',tagLabel:'TURNO',text:'Turnover job created — May 18, 10:00 AM–1:00 PM window'},
+  {delay:1500,cls:'log-default',time:'14:32:03',tag:'turno',tagLabel:'TURNO',text:'Cleaner #3 (Maria C.) notified via SMS'},
+  {delay:1800,cls:'log-default',time:'14:32:04',tag:'slack',tagLabel:'SLACK',text:'#ops alert posted — "New booking: Unit 4B, May 15–18"'},
+  {delay:2200,cls:'log-success',time:'14:32:04',text:'✓ 7 automated actions fired. 0 manual steps required.'}
+];
+var lt=[
+  {delay:0,cls:'log-bright',time:'12:47',text:'⚠ Guest still in Unit 2C (keypad activity detected at 12:44 PM)'},
+  {delay:500,cls:'log-default',time:'12:47',tag:'turno',tagLabel:'TURNO',text:'Cleaning window adjusted — 1:00 PM to 4:00 PM (+3hr buffer)'},
+  {delay:900,cls:'log-default',time:'12:47',tag:'enso',tagLabel:'ENSOCONNECT',text:'Courtesy checkout reminder sent to guest via SMS'},
+  {delay:1300,cls:'log-default',time:'12:47',tag:'slack',tagLabel:'SLACK',text:'#turnovers: "@team Unit 2C delayed — monitor status"'},
+  {delay:2200,cls:'log-success',time:'12:55',text:'✓ Guest confirmed checkout — Marcus W. notified — back on schedule'}
+];
+function simulateBooking(){var btn=document.getElementById('sim-booking-btn'),log=document.getElementById('booking-log');btn.disabled=true;var sep=document.createElement('div');sep.className='log-entry log-dim';sep.innerHTML='<span class="log-time">────</span>New booking event incoming ──────────';log.appendChild(sep);log.scrollTop=log.scrollHeight;for(var i=0;i<bk.length;i++){(function(ev,idx){setTimeout(function(){addEntry(log,ev);if(idx===bk.length-1)setTimeout(function(){btn.disabled=false},600)},ev.delay+200)})(bk[i],i)}}
+function simulateLateCheckout(){var btn=document.getElementById('sim-late-btn'),log=document.getElementById('late-log');btn.disabled=true;for(var i=0;i<lt.length;i++){(function(ev,idx){setTimeout(function(){addEntry(log,ev);if(idx===lt.length-1){var el=document.getElementById('unit2c-status');if(el){el.className='status-pill s-progress';el.textContent='✓ Back on track'}setTimeout(function(){btn.disabled=false},600)}},ev.delay+200)})(lt[i],i)}}
+</script>
+</body>
+</html>
